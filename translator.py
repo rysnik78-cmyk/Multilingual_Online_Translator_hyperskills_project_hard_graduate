@@ -12,6 +12,10 @@ def get_translation_soup(direction, word_to_translate):
     url = f'https://www.linguee.com/{direction}/search?source=auto&query={word_to_translate}'
     page = requests.get(url, headers=headers)
     soup = BeautifulSoup(page.content, 'html.parser')
+    if page.status_code != 200:
+        print('Something wrong with your internet connection')
+        quit()
+
     # print('Page status code:', page.status_code)
     return soup
 
@@ -52,11 +56,11 @@ def get_examples(soup):
 def main():
     args = sys.argv  # we get the list of arguments from command line
     # print('Arguments:', args)
+
+
     parameters = {'source_language': args[1].capitalize(), 'target_language': args[2].capitalize(), 'word_to_translate': args[3]}
     # print(parameters)
-    source_language = parameters['source_language']
-    input_target_language = parameters['target_language']
-    word_to_translate = parameters['word_to_translate']
+
     languages_available = ['Hello, welcome to the translator. Translator supports:',
                            'German',
                            'English',
@@ -68,6 +72,20 @@ def main():
                            'Portuguese',
                            'Romanian',
                            'Russian']
+
+    source_language = parameters['source_language']
+    input_target_language = parameters['target_language']
+    word_to_translate = parameters['word_to_translate']
+    if source_language not in languages_available:
+        print('Sorry, the program doesn\'t support', source_language)
+        exit()
+
+    if input_target_language not in languages_available and input_target_language != 'All':
+        print('Sorry, the program doesn\'t support', input_target_language)
+        exit()
+
+
+
     # for index in range(len(languages_available)):
     #     if index == 0:
     #         print(languages_available[index])
@@ -88,6 +106,7 @@ def main():
     else:
         target_languages.append(input_target_language)
     output = ''
+    unable_to_find_any_language = True
     for target_language in target_languages:
         # target_language = languages_available[target_language_number]
         direction = source_language.lower() + '-' + target_language.lower()
@@ -96,6 +115,7 @@ def main():
         translations = get_translations(translation_soup)
         output += f'\n\n{target_language} Translations:\n'
         if translations:
+            unable_to_find_any_language = False
             for trans in translations:
                 output += trans + '\n'
         else:
@@ -110,7 +130,8 @@ def main():
                 output += examples[2 * i + 1] + '\n'
         else:
             output += 'No example found' + '\n'
-
+    if unable_to_find_any_language:
+        output = f'Sorry, unable to find {word_to_translate}'
     print(output)
     save_to_file(word_to_translate, output)
 
