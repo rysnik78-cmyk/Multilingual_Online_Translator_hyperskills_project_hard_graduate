@@ -1,52 +1,19 @@
 import requests
 from bs4 import BeautifulSoup
 
+def save_to_file(word_to_translate, output):
+    with open(f'{word_to_translate}.txt', 'w', encoding='utf-8') as f:
+        f.write(output)
 
-def main():
-    languages_available = ['Hello, welcome to the translator. Translator supports:',
-                           'German',
-                           'English',
-                           'Spanish',
-                           'French',
-                           'Japanese',
-                           'Dutch',
-                           'Polish',
-                           'Portuguese',
-                           'Romanian',
-                           'Russian']
-    for index in range(len(languages_available)):
-        if index == 0:
-            print(languages_available[index])
-        else:
-            print(f'{index}. {languages_available[index]}')
-    print('Type the number of your language:')
-    source_language = languages_available[int(input())]
-    print('Type the number of language you want to translate to:')
-    target_language = languages_available[int(input())]
-
-
-    print('Type the word you want to translate:')
-    word_to_translate = input()
-    # word_to_translate = 'hello'
-
-    # print(f'You chose "{trans_direction}" as the language to translate "{word_to_translate}".')
-    direction = source_language.lower() + '-' + target_language.lower()
-    # print(direction)
-    # if trans_direction == 'fr':
-    #     direction = 'english-french'
-    # elif trans_direction == 'en':
-    #     direction = 'french-english'
+def get_translation_soup(direction, word_to_translate):
     headers = {'User-Agent': 'Mozilla/5.0 AppleWebKit/537.36 Chrome/93.0.4577.82 Safari/537.36'}
     url = f'https://www.linguee.com/{direction}/search?source=auto&query={word_to_translate}'
-    # print(url)
     page = requests.get(url, headers=headers)
-    # if page.status_code == 200:
-    #     print('200 OK')
-
-    print(f'\n{target_language} Translations:')
     soup = BeautifulSoup(page.content, 'html.parser')
-    # print(soup.prettify())
+    # print('Page status code:', page.status_code)
+    return soup
 
+def get_translations(soup):
     # Get translations
     translations = []
     for h3 in soup.select("h3.translation_desc"):
@@ -54,11 +21,9 @@ def main():
         if trans_tag:
             # translations.append(trans_tag.text.strip(' !?').lower())
             translations.append(trans_tag.text.strip())
-    print(*translations, sep='\n')
+    return translations
 
-    # FROM TEST
-    # Get examples from both exact and inexact matches
-    print(f'\n{target_language.capitalize()} Examples:')
+def get_examples(soup):
     examples = []
     for example_div in soup.select("div.example.line"):
         src = example_div.select_one("span.tag_s")
@@ -80,13 +45,64 @@ def main():
             if lemma_text and trans_text:
                 examples.append(lemma_text)
                 examples.append(trans_text)
-    # print(examples)
+    return examples
 
-    for i in range(len(examples) // 2):
-        print(examples[2 * i])
-        print(examples[2 * i + 1] + '\n')
-        if i == 10:
-            break
+def main():
+    languages_available = ['Hello, welcome to the translator. Translator supports:',
+                           'German',
+                           'English',
+                           'Spanish',
+                           'French',
+                           'Japanese',
+                           'Dutch',
+                           'Polish',
+                           'Portuguese',
+                           'Romanian',
+                           'Russian']
+    for index in range(len(languages_available)):
+        if index == 0:
+            print(languages_available[index])
+        else:
+            print(f'{index}. {languages_available[index]}')
+    print('Type the number of your language:')
+    source_language = languages_available[int(input())]
+    print("Type the number of a language you want to translate to or '0' to translate to all languages:")
+    target_language_number = int(input())
+    print('Type the word you want to translate:')
+    word_to_translate = input()
+    # word_to_translate = 'hello'
+
+    target_languages = []
+    if target_language_number == 0:
+        target_languages.extend([x for x in languages_available[1:] if x != source_language])
+    else:
+        target_languages.append(languages_available[target_language_number])
+    output = ''
+    for target_language in target_languages:
+        # target_language = languages_available[target_language_number]
+        direction = source_language.lower() + '-' + target_language.lower()
+        # print(direction)
+        translation_soup = get_translation_soup(direction, word_to_translate)
+        translations = get_translations(translation_soup)
+        output += f'\n\n{target_language} Translations:\n'
+        if translations:
+            for trans in translations:
+                output += trans + '\n'
+        else:
+            output += 'No translation found' + '\n'
+        output += f'\n{target_language.capitalize()} Example:\n'
+        examples = get_examples(translation_soup)
+        if examples:
+            for i in range(len(examples) // 2):
+                if i == 1:
+                    break
+                output += examples[2 * i] + '\n'
+                output += examples[2 * i + 1] + '\n'
+        else:
+            output += 'No example found' + '\n'
+
+    print(output)
+    save_to_file(word_to_translate, output)
 
 if __name__ == '__main__':
     main()
