@@ -1,0 +1,5 @@
+print('Type "en" if you want to translate from French into English, or "fr" if you want to translate from English into French:')
+trans_direction = input()
+print('Type the word you want to translate:')
+word_to_translate = input()
+print(f'You chose "{trans_direction}" as the language to translate "{word_to_translate}" to.')
