@@ -1,3 +1,5 @@
+import sys
+
 import requests
 from bs4 import BeautifulSoup
 
@@ -48,6 +50,13 @@ def get_examples(soup):
     return examples
 
 def main():
+    args = sys.argv  # we get the list of arguments from command line
+    # print('Arguments:', args)
+    parameters = {'source_language': args[1].capitalize(), 'target_language': args[2].capitalize(), 'word_to_translate': args[3]}
+    # print(parameters)
+    source_language = parameters['source_language']
+    input_target_language = parameters['target_language']
+    word_to_translate = parameters['word_to_translate']
     languages_available = ['Hello, welcome to the translator. Translator supports:',
                            'German',
                            'English',
@@ -59,24 +68,25 @@ def main():
                            'Portuguese',
                            'Romanian',
                            'Russian']
-    for index in range(len(languages_available)):
-        if index == 0:
-            print(languages_available[index])
-        else:
-            print(f'{index}. {languages_available[index]}')
-    print('Type the number of your language:')
-    source_language = languages_available[int(input())]
-    print("Type the number of a language you want to translate to or '0' to translate to all languages:")
-    target_language_number = int(input())
-    print('Type the word you want to translate:')
-    word_to_translate = input()
-    # word_to_translate = 'hello'
+    # for index in range(len(languages_available)):
+    #     if index == 0:
+    #         print(languages_available[index])
+    #     else:
+    #         print(f'{index}. {languages_available[index]}')
+    # print('Type the number of your language:')
+    # source_language = languages_available[int(input())]
+    # print("Type the number of a language you want to translate to or '0' to translate to all languages:")
+    # target_language_number = int(input())
+    # print('Type the word you want to translate:')
+    # word_to_translate = input()
+    # # word_to_translate = 'hello'
 
     target_languages = []
-    if target_language_number == 0:
+    # print(input_target_language)
+    if input_target_language == 'All':
         target_languages.extend([x for x in languages_available[1:] if x != source_language])
     else:
-        target_languages.append(languages_available[target_language_number])
+        target_languages.append(input_target_language)
     output = ''
     for target_language in target_languages:
         # target_language = languages_available[target_language_number]
